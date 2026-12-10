@@ -1,0 +1,48 @@
+# Bitácora de refactorización
+
+**Nombre:**
+**Matrícula:**
+**Fecha:** 2026-12-10
+
+Registra aquí **cada refactorización** que realices con Claude Code. Copia el
+prompt tal cual lo escribiste (o un resumen fiel si fue una conversación larga),
+describe el cambio que se aplicó al código y justifica por qué mejora la calidad.
+Después de cada cambio ejecuta `pytest` y anota el resultado.
+
+**Diagnóstico inicial** (prompt: *"diagnose the code smells without changing anything"*):
+Claude Code leyó `src/` y la salida de `ruff check src` (20 errores) y propuso una
+tabla priorizada de refactorizaciones: código muerto, números mágicos, lógica de
+descuentos duplicada, `registrar_venta` gigante, `menu()` gigante, nombres
+crípticos, archivos sin `with` y falta de type hints/docstrings. También señaló
+comportamientos que había que preservar (p. ej. `cotizar` no aplica el extra VIP
+ni valida stock, y la llave `"contador"` del JSON).
+
+**Método de validación:** además de `pytest` y `ruff check src`, después de cada
+cambio se compararon las salidas de `registrar_venta` y `cotizar` contra el código
+original en más de 700 combinaciones (montos en los umbrales de descuento, clientes
+VIP / no VIP / vacío / `None` y todos los casos de error): resultado idéntico byte
+por byte en cada paso. En la refactorización 6 también se comparó la sesión completa
+del menú interactivo y el JSON guardado contra el original.
+
+| #  | Prompt usado | Cambio realizado | Justificación | Tests OK |
+|----|--------------|------------------|---------------|----------|
+| 1  | "First we rename the contadorVentas." | Variable global `contadorVentas` → `contador_ventas` en `gestor.py` y `almacen.py` (8 usos). La llave `"contador"` del JSON no cambia. Commit `1da91c2`. | Sigue PEP 8 (snake_case) y el estilo del resto del módulo; elimina el error N816 de ruff. Se conservó la llave del JSON para que los archivos guardados sigan cargando. | Sí, 20/20. Ruff: 20 → 19 |
+| 2  | "Remove the dead code." | Se eliminaron `calcular_descuento_viejo`, la función comentada `exportar_txt` y la variable `MODO_DEBUG` (`gestor.py`); `reporteViejoCSV` y el `import os` sin usar (`reportes.py`). Commit `b94609c`. | Nadie llamaba a ese código (verificado con búsqueda en `src/` y `tests/`); solo confundía y había que mantenerlo. Quita 3 errores de ruff (F401, N802, SIM115). | Sí, 20/20. Ruff: 19 → 16 |
+| 3  | "Remplace maging number witht he named constants" | Constantes con nombre para las reglas de negocio en `gestor.py` (`MONTO_DESCUENTO_MAYOR/MENOR`, `TASA_DESCUENTO_MAYOR/MENOR`, `PREFIJO_CLIENTE_VIP`, `MONTO_MINIMO_VIP`, `TASA_DESCUENTO_VIP`, `TASA_IVA`) y `STOCK_MINIMO` en `reportes.py`. Commit `e0ad501`. | Los números `1000`, `0.10`, `0.16`, `5`, etc. no explicaban qué eran y estaban repetidos; ahora cada regla se cambia en un solo lugar. El largo del prefijo VIP se calcula con `len()` en vez de un `3` fijo. | Sí, 20/20. Ruff: 16 → 16 (ruff no detecta números mágicos) |
+| 4  | "Now please make the 3rd record on the priority order table for refactoring" | Se extrajeron `calcular_descuento_volumen(subtotal)` y `calcular_iva(base)`, usadas por `registrar_venta` y `cotizar`. Commit `e62a874`. | El cálculo de descuento por volumen e IVA estaba copiado en dos funciones; si se cambiaba en una sola, la cotización y la venta real darían montos distintos. El extra VIP se dejó solo en la venta porque la cotización nunca lo aplicó. | Sí, 20/20. Ruff: 16 → 14 |
+| 5  | "Now do the 4th refactoring on the table" | `registrar_venta` (69 líneas, 4 niveles de `if` anidados) se dividió en `validar_venta`, `es_cliente_vip`, `calcular_descuento_vip` y `armar_ticket`; la venta se arma con un solo diccionario literal. Commit `4a9f8c3`. | Cada función tiene una sola responsabilidad; las validaciones usan retornos tempranos en vez de anidamiento. Se conservó el orden de validación, el orden de las llaves del diccionario (afecta el JSON) y el texto exacto del ticket. Quita C901 y 3 SIM102. | Sí, 20/20. Ruff: 14 → 11 |
+| 6  | "Rename the descriptive snake_case" | `hacer_cosa` → `formatear_dinero`, `hayArchivo` → `existe_archivo` (y su llamada en `main.py`), y variables crípticas (`x`, `aux`, `temp2`, `s`, `t`, `d`, `f`, `c`, `op`, `cant`…) renombradas en los 4 archivos. Commit `76bf2ec`. | Los nombres ahora dicen qué contienen. Se conservaron `agregarProducto` y `buscarProducto` (los usan los tests) y todos los textos del menú (no cambiar la interfaz del CLI). | Sí, 20/20. Ruff: 11 → 10 |
+
+> Agrega más filas si realizas más de 5 refactorizaciones.
+
+**Pendiente para llegar a 0 errores de ruff:** dividir `menu()` (C901), usar `with`
+al abrir archivos y simplificar `existe_archivo` (SIM115, SIM103), y `ruff check src --fix`
+para los triviales (declaraciones `coding`, modo `"r"`, orden de imports).
+
+## Reflexión final (10-15 líneas)
+
+Responde: ¿Qué tan útil fue Claude Code para detectar y corregir los problemas?
+¿Qué propuso la IA que tú no habías notado? ¿En qué casos tuviste que corregir
+o rechazar sus sugerencias? ¿Qué aprendiste sobre refactorizar con apoyo de IA?
+
+*(Escribe aquí tu reflexión)*
