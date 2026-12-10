@@ -100,6 +100,25 @@ def buscarProducto(texto):
     return temp2
 
 
+def calcular_descuento_volumen(subtotal: float) -> float:
+    """Calcula el descuento por volumen que corresponde a un subtotal.
+
+    Aplica TASA_DESCUENTO_MAYOR si el subtotal llega a MONTO_DESCUENTO_MAYOR,
+    TASA_DESCUENTO_MENOR si llega a MONTO_DESCUENTO_MENOR, y 0 en otro caso.
+    Regresa el monto del descuento (sin redondear), no el total a pagar.
+    """
+    if subtotal >= MONTO_DESCUENTO_MAYOR:
+        return subtotal * TASA_DESCUENTO_MAYOR
+    if subtotal >= MONTO_DESCUENTO_MENOR:
+        return subtotal * TASA_DESCUENTO_MENOR
+    return 0
+
+
+def calcular_iva(base: float) -> float:
+    """Calcula el IVA (TASA_IVA) de una base ya con descuentos, sin redondear."""
+    return base * TASA_IVA
+
+
 def registrar_venta(codigo, cantidad, cliente=""):
     """Registra una venta completa.
 
@@ -129,15 +148,7 @@ def registrar_venta(codigo, cantidad, cliente=""):
         return None
     # calculo del subtotal
     aux = temp2["precio"] * cantidad
-    # descuentos por volumen de compra
-    desc = 0
-    if aux >= MONTO_DESCUENTO_MAYOR:
-        desc = aux * TASA_DESCUENTO_MAYOR
-    else:
-        if aux >= MONTO_DESCUENTO_MENOR:
-            desc = aux * TASA_DESCUENTO_MENOR
-        else:
-            desc = 0
+    desc = calcular_descuento_volumen(aux)
     # los clientes cuyo codigo empieza con VIP tienen un extra,
     # pero solo si su compra (ya con descuento) pasa de cierto monto
     largo_prefijo = len(PREFIJO_CLIENTE_VIP)
@@ -147,7 +158,7 @@ def registrar_venta(codigo, cantidad, cliente=""):
                 if aux - desc > MONTO_MINIMO_VIP:
                     desc = desc + aux * TASA_DESCUENTO_VIP
     base = aux - desc
-    impuesto = base * TASA_IVA
+    impuesto = calcular_iva(base)
     total = round(base + impuesto, 2)
     # descontar del inventario
     temp2["stock"] = temp2["stock"] - cantidad
@@ -189,12 +200,6 @@ def cotizar(codigo, cantidad):
         ultimo_error = "cantidad invalida"
         return None
     aux = INVENTARIO[codigo]["precio"] * cantidad
-    desc = 0
-    if aux >= MONTO_DESCUENTO_MAYOR:
-        desc = aux * TASA_DESCUENTO_MAYOR
-    else:
-        if aux >= MONTO_DESCUENTO_MENOR:
-            desc = aux * TASA_DESCUENTO_MENOR
-    base = aux - desc
-    total = base + base * TASA_IVA
+    base = aux - calcular_descuento_volumen(aux)
+    total = base + calcular_iva(base)
     return round(total, 2)
