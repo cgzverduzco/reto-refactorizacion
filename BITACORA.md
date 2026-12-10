@@ -45,4 +45,17 @@ Responde: ¿Qué tan útil fue Claude Code para detectar y corregir los problema
 ¿Qué propuso la IA que tú no habías notado? ¿En qué casos tuviste que corregir
 o rechazar sus sugerencias? ¿Qué aprendiste sobre refactorizar con apoyo de IA?
 
-*(Escribe aquí tu reflexión)*
+Claude Code fue muy útil para el diagnóstico: en un solo paso leyó los cuatro módulos, cruzó
+el código con la salida de ruff y propuso una lista priorizada. Detectó cosas que yo no había
+notado: que `cotizar` y `registrar_venta` no son equivalentes (la cotización no aplica el extra
+VIP ni valida stock, y revisa los errores en otro orden), que el orden de las llaves de la venta
+termina en el JSON guardado, y que el `CLAUDE.md` que copié de la guía tenía un comando
+incorrecto y no prohibía modificar los tests. Aun así tuve que corregirla y acotarla: rechacé un
+commit al que agregó una línea de coautoría que yo no pedí, y cuando un commit falló porque no
+había nada en staging decidí reconstruir el trabajo en commits atómicos. La IA también cometió
+errores que salieron a la luz solo porque se verificó cada paso: al reescribir `reportes.py`
+cambió los fines de línea CRLF del archivo, un renombre generó una línea demasiado larga (E501)
+y su script de reconstrucción contó mal las apariciones de una variable. Aprendí que pasar los
+tests no basta (son 20 pruebas de caja negra), que conviene comparar las salidas contra el código
+original en muchos casos, que hay que avanzar en pasos pequeños con un commit por cambio, y que
+yo sigo siendo responsable de leer el diff y decidir qué se acepta.
