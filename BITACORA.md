@@ -1,6 +1,6 @@
 # Bitácora de refactorización
 
-**Nombre:**
+**Nombre:** Cielo GzVerduzco
 **Matrícula:**
 **Fecha:** 2026-12-10
 
