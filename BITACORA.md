@@ -1,7 +1,7 @@
 # Bitácora de refactorización
 
 **Nombre:** Cielo GzVerduzco
-**Matrícula:**
+**Matrícula:** No aplica
 **Fecha:** 2026-12-10
 
 Registra aquí **cada refactorización** que realices con Claude Code. Copia el
