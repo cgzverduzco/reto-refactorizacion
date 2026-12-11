@@ -60,3 +60,11 @@ y su script de reconstrucción contó mal las apariciones de una variable. Apren
 tests no basta (son 20 pruebas de caja negra), que conviene comparar las salidas contra el código
 original en muchos casos, que hay que avanzar en pasos pequeños con un commit por cambio, y que
 yo sigo siendo responsable de leer el diff y decidir qué se acepta.
+
+Using Claude has been an eye-opening experience for my workflow. Its functionality is genuinely impressive—it understands context well, structures solutions cleanly, and significantly speeds up how I build and troubleshoot projects. However, working with it has also taught me a crucial lesson: AI is a multiplier, not a replacement for foundational knowledge.
+
+At first, I relied heavily on Claude to handle everything, which quickly burned through my token credits. When you don't fully understand the underlying code, you end up sending vague prompts, pasting entire files instead of relevant snippets, and going back and forth in long debugging loops just to fix minor issues. Every extra message and repeated context eats up tokens fast.
+
+I realized that to get the best out of Claude—and to make my credits last—I need to strengthen my own coding fundamentals. Knowing how to read code, pinpoint where a bug actually lives, and ask precise technical questions changes the way you interact with AI. Instead of asking it to guess and rewrite everything from scratch, you can guide it directly to the exact function or logic that needs attention.
+
+Overall, I love what Claude brings to the table, and it has become one of my favorite tools. Moving forward, my goal is to pair its capabilities with stronger coding skills on my end—not just to save tokens, but to become a sharper, more independent developer.
