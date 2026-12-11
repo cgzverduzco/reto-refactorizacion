@@ -32,12 +32,13 @@ del menú interactivo y el JSON guardado contra el original.
 | 4  | "Now please make the 3rd record on the priority order table for refactoring" | Se extrajeron `calcular_descuento_volumen(subtotal)` y `calcular_iva(base)`, usadas por `registrar_venta` y `cotizar`. Commit `e62a874`. | El cálculo de descuento por volumen e IVA estaba copiado en dos funciones; si se cambiaba en una sola, la cotización y la venta real darían montos distintos. El extra VIP se dejó solo en la venta porque la cotización nunca lo aplicó. | Sí, 20/20. Ruff: 16 → 14 |
 | 5  | "Now do the 4th refactoring on the table" | `registrar_venta` (69 líneas, 4 niveles de `if` anidados) se dividió en `validar_venta`, `es_cliente_vip`, `calcular_descuento_vip` y `armar_ticket`; la venta se arma con un solo diccionario literal. Commit `4a9f8c3`. | Cada función tiene una sola responsabilidad; las validaciones usan retornos tempranos en vez de anidamiento. Se conservó el orden de validación, el orden de las llaves del diccionario (afecta el JSON) y el texto exacto del ticket. Quita C901 y 3 SIM102. | Sí, 20/20. Ruff: 14 → 11 |
 | 6  | "Rename the descriptive snake_case" | `hacer_cosa` → `formatear_dinero`, `hayArchivo` → `existe_archivo` (y su llamada en `main.py`), y variables crípticas (`x`, `aux`, `temp2`, `s`, `t`, `d`, `f`, `c`, `op`, `cant`…) renombradas en los 4 archivos. Commit `76bf2ec`. | Los nombres ahora dicen qué contienen. Se conservaron `agregarProducto` y `buscarProducto` (los usan los tests) y todos los textos del menú (no cambiar la interfaz del CLI). | Sí, 20/20. Ruff: 11 → 10 |
+| 7  | "Now do the 5th refactoring on the table" | `menu()` (if/elif de 8 ramas) se dividió en una función por opción (`opcion_agregar_producto`, `opcion_registrar_venta`, `opcion_cotizar`, `opcion_mas_vendidos`, `opcion_stock_bajo`) y un diccionario `OPCIONES` (clave → texto y función) con el que también se imprime el menú; se agregaron `cargar_datos_iniciales`, `mostrar_opciones`, `guardar_y_salir` y `mostrar_error` (reemplaza 3 copias del mismo `print`). Commit `675cc04`. | `menu()` mezclaba entrada, salida y lógica de 8 opciones en una sola función (complejidad 17); ahora cada opción se lee y cambia por separado y agregar una opción es tocar un solo lugar. La interfaz del CLI no cambió: se compararon dos sesiones completas del menú (con y sin archivo de datos, todas las opciones, errores y opciones inválidas) contra el original, con salida y JSON guardado idénticos. Quita C901. | Sí, 20/20. Ruff: 10 → 9 |
 
 > Agrega más filas si realizas más de 5 refactorizaciones.
 
-**Pendiente para llegar a 0 errores de ruff:** dividir `menu()` (C901), usar `with`
-al abrir archivos y simplificar `existe_archivo` (SIM115, SIM103), y `ruff check src --fix`
-para los triviales (declaraciones `coding`, modo `"r"`, orden de imports).
+**Pendiente para llegar a 0 errores de ruff:** usar `with` al abrir archivos y
+simplificar `existe_archivo` (SIM115, SIM103), y `ruff check src --fix` para los
+triviales (declaraciones `coding`, modo `"r"`, orden de imports).
 
 ## Reflexión final (10-15 líneas)
 
