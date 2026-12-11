@@ -57,22 +57,16 @@ def mas_vendidos(n=3):
     """Regresa los n productos mas vendidos como lista de (codigo, unidades)."""
     unidades_por_codigo = {}
     for venta in gestor.VENTAS:
-        if venta["codigo"] in unidades_por_codigo:
-            unidades_por_codigo[venta["codigo"]] = (
-                unidades_por_codigo[venta["codigo"]] + venta["cantidad"]
-            )
+        codigo = venta["codigo"]
+        if codigo in unidades_por_codigo:
+            unidades_por_codigo[codigo] += venta["cantidad"]
         else:
-            unidades_por_codigo[venta["codigo"]] = venta["cantidad"]
-    ranking = []
-    for codigo in unidades_por_codigo:
-        ranking.append((codigo, unidades_por_codigo[codigo]))
-    # ordenamiento de burbuja (TODO: algun dia usar sorted)
-    for i in range(len(ranking)):
-        for j in range(0, len(ranking) - i - 1):
-            if ranking[j][1] < ranking[j + 1][1]:
-                temporal = ranking[j]
-                ranking[j] = ranking[j + 1]
-                ranking[j + 1] = temporal
+            unidades_por_codigo[codigo] = venta["cantidad"]
+    # sorted es estable: en empates se conserva el orden de la primera venta,
+    # igual que el ordenamiento de burbuja que habia antes
+    ranking = sorted(
+        unidades_por_codigo.items(), key=lambda par: par[1], reverse=True
+    )
     return ranking[0:n]
 
 

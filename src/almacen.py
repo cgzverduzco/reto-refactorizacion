@@ -9,13 +9,13 @@ import gestor
 
 def guardar_datos(ruta):
     """Guarda el inventario, las ventas y el folio actual en un JSON."""
-    datos = {}
-    datos["inventario"] = gestor.INVENTARIO
-    datos["ventas"] = gestor.VENTAS
-    datos["contador"] = gestor.contador_ventas
-    archivo = open(ruta, "w", encoding="utf-8")
-    json.dump(datos, archivo, indent=2, ensure_ascii=False)
-    archivo.close()
+    datos = {
+        "inventario": gestor.INVENTARIO,
+        "ventas": gestor.VENTAS,
+        "contador": gestor.contador_ventas,
+    }
+    with open(ruta, "w", encoding="utf-8") as archivo:
+        json.dump(datos, archivo, indent=2, ensure_ascii=False)
     return True
 
 
@@ -27,27 +27,22 @@ def cargar_datos(ruta):
     if not os.path.exists(ruta):
         gestor.ultimo_error = "el archivo no existe"
         return False
-    archivo = open(ruta, "r", encoding="utf-8")
-    try:
-        datos = json.load(archivo)
-    except Exception:
-        archivo.close()
-        gestor.ultimo_error = "archivo corrupto"
-        return False
-    archivo.close()
+    with open(ruta, encoding="utf-8") as archivo:
+        try:
+            datos = json.load(archivo)
+        except Exception:
+            gestor.ultimo_error = "archivo corrupto"
+            return False
+    # se modifican las colecciones existentes (no se reemplazan) porque otros
+    # modulos y las pruebas guardan referencias a gestor.INVENTARIO y gestor.VENTAS
     gestor.INVENTARIO.clear()
-    for codigo in datos["inventario"]:
-        gestor.INVENTARIO[codigo] = datos["inventario"][codigo]
+    gestor.INVENTARIO.update(datos["inventario"])
     gestor.VENTAS.clear()
-    for venta in datos["ventas"]:
-        gestor.VENTAS.append(venta)
+    gestor.VENTAS.extend(datos["ventas"])
     gestor.contador_ventas = datos.get("contador", 0)
     return True
 
 
 def existe_archivo(ruta):
     """Indica si ya existe el archivo de datos en la ruta dada."""
-    if os.path.exists(ruta):
-        return True
-    else:
-        return False
+    return os.path.exists(ruta)
